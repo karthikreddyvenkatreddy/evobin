@@ -5,7 +5,8 @@ import { ImageWithFallback } from "../figma/ImageWithFallback";
 import { useAuth } from "../../contexts/AuthContext";
 import { useLanguage } from "../../contexts/LanguageContext";
 import { userJourneys } from "../../config/navigation";
-
+import { useState, useEffect } from "react";
+ 
 interface LandingPageProps {
   onNavigate: (page: string) => void;
 }
@@ -13,6 +14,24 @@ interface LandingPageProps {
 export function LandingPage({ onNavigate }: LandingPageProps) {
   const { isAuthenticated } = useAuth();
   const { t } = useLanguage();
+
+  const images = [
+  "/assets/hero1.jpg",
+  "/assets/hero2.jpg",
+  "/assets/hero3.jpg",
+];
+
+const [currentIndex, setCurrentIndex] = useState(0);
+
+useEffect(() => {
+  const interval = setInterval(() => {
+    setCurrentIndex((prev) =>
+      prev === images.length - 1 ? 0 : prev + 1
+    );
+  }, 3000); // 3 seconds per slide
+
+  return () => clearInterval(interval);
+}, []);
 
   const handleFeatureClick = (page: string, featureName?: string) => {
     if (!isAuthenticated && page !== "landing") {
@@ -79,11 +98,17 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
     { value: "-", label: t('landing.stats.accuracy') }
   ];
 
+  //sliding photos
+  
+
   return (
     <div className="w-full">
       {/* Hero Section */}
-      <section className="max-w-[1440px] mx-auto px-8 py-4">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+      {/* <section className="max-w-[1440px] mx-auto px-8 py-4">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center"> */}
+        <section className="max-w-[1440px] mx-auto px-6 py-2 lg:py-4">
+  <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+
           <div>
             <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4 mb-2">
         <span className="text-sm text-muted-foreground uppercase">Sponsored by</span>
@@ -140,13 +165,34 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
           </div>
 
           <div className="relative">
-            <div className="aspect-square bg-secondary rounded-2xl overflow-hidden">
+            {/* <div className="aspect-square bg-secondary rounded-2xl overflow-hidden">
               <ImageWithFallback
                 src="/assets/heroimage.jpg"
                 alt="E-Waste Recycling"
                 className="w-full h-full object-cover"
               />
-            </div>
+            </div> */}
+            {/* <div className="w-full aspect-square overflow-hidden rounded-2xl bg-secondary"> */}
+            <div className="w-full aspect-video overflow-hidden rounded-2xl bg-secondary">
+  <div
+    className="flex h-full transition-transform duration-700"
+    style={{
+      transform: `translateX(-${currentIndex * 100}%)`,
+    }}
+  >
+    {images.map((img, i) => (
+      <div key={i} className="w-full h-full flex-shrink-0">
+        <ImageWithFallback
+          src={img}
+          alt="slide"
+          className="w-full h-full object-cover"
+        />
+      </div>
+    ))}
+  </div>
+</div>
+
+
             {/* Floating Badge */}
             
           </div>
